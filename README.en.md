@@ -6,7 +6,7 @@
 
 [Slovensky](README.md) | **English**
 
-**Dark mode for D2000 CNF.** Because when you debug an ESL script at 2 a.m., your monitor shouldn't double as a lighthouse.
+**Dark mode for D2000 CNF.** One `.exe`, no installation.
 
 [**⬇ Download the latest version**](https://github.com/Maclogger/marekovo-cnfko/releases/latest)
 
@@ -27,7 +27,7 @@
 
 - It only changes how CNF looks for you. It doesn't touch the server, your objects or D2000 files.
 - It runs inside the CNF process, so a bug could crash CNF.
-- The `.exe` isn't signed, so Windows or your antivirus may grumble. At work, ask IT first.
+- The `.exe` isn't signed, so Windows or your antivirus may show a warning. At work, ask IT first.
 - 64-bit CNF only. Tested on 26.0.82; on 21.1.73 only the colours so far.
 - If CNF runs as administrator, run CNFko that way too.
 - The ESL editor's panels are still white. Turn dark mode off when you pick colours in schemes.
@@ -36,7 +36,7 @@ Found a bug? [Open an issue](https://github.com/Maclogger/marekovo-cnfko/issues)
 without customer data.
 
 <details>
-<summary><b>For nerds: how it works and how to build it</b></summary>
+<summary><b>Technical details and build</b></summary>
 
 <br>
 

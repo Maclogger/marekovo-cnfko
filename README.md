@@ -6,7 +6,7 @@
 
 **Slovensky** | [English](README.en.md)
 
-**Dark mode pre D2000 CNF.** Lebo keď o druhej ráno ladíš ESL skript, monitor nemá svietiť ako maják.
+**Dark mode pre D2000 CNF.** Jeden `.exe`, bez inštalácie.
 
 [**⬇ Stiahni si najnovšiu verziu**](https://github.com/Maclogger/marekovo-cnfko/releases/latest)
 
@@ -27,7 +27,7 @@
 
 - Mení iba vzhľad CNF u teba. Servera, objektov ani súborov D2000 sa nedotkne.
 - Beží priamo v procese CNF, takže prípadný bug ho môže zhodiť.
-- `.exe` nie je podpísaný, takže Windows alebo antivírus môže frflať. V práci sa radšej opýtaj IT.
+- `.exe` nie je podpísaný, takže Windows alebo antivírus môže zobraziť varovanie. V práci sa radšej opýtaj IT.
 - Funguje iba so 64-bitovým CNF. Testované na 26.0.82, na 21.1.73 zatiaľ iba samotné farby.
 - Ak CNF beží ako správca, spusti tak aj CNFko.
 - Panely ESL editora sú zatiaľ biele. Keď vyberáš farby v schémach, dark mode si vypni.
@@ -36,7 +36,7 @@ Našiel si bug? [Založ issue](https://github.com/Maclogger/marekovo-cnfko/issue
 bez zákazníckych údajov.
 
 <details>
-<summary><b>Pre nerdov: ako to funguje a ako si to zbuildíš</b></summary>
+<summary><b>Technické detaily a build</b></summary>
 
 <br>
 
