@@ -6,90 +6,60 @@
 
 [Slovensky](README.md) | **English**
 
-**Dark mode for D2000 CNF.** One small `.exe`, nothing to install.
+**Dark mode for D2000 CNF.** Because when you debug an ESL script at 2 a.m., your monitor shouldn't double as a lighthouse.
 
-[**Download the latest version**](https://github.com/Maclogger/marekovo-cnfko/releases/latest)
+[**⬇ Download the latest version**](https://github.com/Maclogger/marekovo-cnfko/releases/latest)
 
-<img src="docs/main-window.png" alt="The CNF main window, dark on the left and normal on the right">
+<img src="docs/main-window.png" alt="CNF: dark mode on the left, the normal look on the right">
 
 </div>
 
 ## How to use it
 
-1. Download `Marekovo.CNFko.exe` from the [latest release](https://github.com/Maclogger/marekovo-cnfko/releases/latest).
-2. Run it on the computer where CNF runs. If you use remote desktop, that is the remote computer.
-3. Every open CNF turns dark, and so does any CNF you open later.
+1. Download `Marekovo.CNFko.exe`. It's one file, nothing to install.
+2. Save your work in CNF, then run the file where CNF runs (with remote desktop, on the remote computer).
+3. Done, CNF is dark.
 
-| I want to | Do this |
-|---|---|
-| Switch the colours | Click **Dark mode: ON/OFF** in the CNF menu bar |
-| Turn it off completely | Click the program's icon next to the clock and choose **Exit** |
-| Update it | Exit, replace the file, and run the new one. CNF can stay open |
-| Remove it | Exit and delete the file |
+**Switch the colours:** `Dark mode: ON/OFF` in the CNF menu bar.<br>
+**Turn it off completely:** icon next to the clock → `Exit`. No need to restart CNF.
 
-After **Exit**, CNF goes back to its normal look without a restart.
+## Good to know
 
-<div align="center">
-<img src="docs/dialog.png" width="720" alt="The New object window in dark mode and in the normal look">
-</div>
+- It only changes how CNF looks for you. It doesn't touch the server, your objects or D2000 files.
+- It runs inside the CNF process, so a bug could crash CNF.
+- The `.exe` isn't signed, so Windows or your antivirus may grumble. At work, ask IT first.
+- 64-bit CNF only. Tested on 26.0.82; on 21.1.73 only the colours so far.
+- If CNF runs as administrator, run CNFko that way too.
+- The ESL editor's panels are still white. Turn dark mode off when you pick colours in schemes.
 
-## Is it safe?
+Found a bug? [Open an issue](https://github.com/Maclogger/marekovo-cnfko/issues) with your CNF version and a screenshot
+without customer data.
 
-- It changes only how CNF looks on your screen. It does not change D2000 files, the server or your objects.
-- It affects only the CNF windows in your own Windows session, not those of other people on the same server.
-- It does not connect to the internet.
-- It runs inside CNF, so a bug in it could crash CNF. **Save your work before you try it for the first time.**
-- The `.exe` is not signed, so Windows or an antivirus may warn about it. At work, ask your IT department first.
+<details>
+<summary><b>For nerds: how it works and how to build it</b></summary>
 
-## Known limits
+<br>
 
-- Only 64-bit CNF is supported. This program was tested with CNF 26.0.82. The same dark colours were also tried in
-  CNF 21.1.73.
-- The toolbar and side panels of the ESL editor stay white.
-- A few black icons are hard to see on the dark background.
-- When you choose colours in schemes, switch dark mode off first.
-- If CNF runs as administrator, run this program as administrator too.
+The launcher uses `SetWindowsHookEx` to get a small DLL into CNF. The DLL hooks functions like `GetSysColor`, so when CNF
+asks Windows for white, it gets dark grey. Whatever CNF draws itself, the DLL recolours. When the launcher ends (even if
+you kill it), the DLL notices and restores the normal look.
 
-Found a problem? [Open an issue](https://github.com/Maclogger/marekovo-cnfko/issues) and add your CNF version and a
-screenshot. Hide any customer data in it first.
+**Build** (Linux, the compiler downloads itself):
 
-## How it works
-
-```
-Marekovo CNFko.exe ──loads a small DLL into──> CNF
-        │                                       │
-        └── when it ends, even by a crash ──> the DLL restores the normal look
+```bash
+./build.sh
 ```
 
-When CNF asks Windows for a colour, the DLL answers with a dark one. It also repaints the parts that CNF draws itself,
-such as the drop-down menus.
+**New version:** update `VERSION` and [CHANGELOG.md](CHANGELOG.md), build, test, commit, then:
 
-| File | What it does |
-|---|---|
-| `src/launcher.cpp` | The program next to the clock: finds CNF and loads the DLL into it |
-| `src/dark-dll.cpp` | Starts and stops the dark mode inside CNF |
-| `src/dark-mode.h` | The dark mode itself |
-| `src/hooks.h` | Helpers for changing Windows functions |
+```bash
+git tag -a v1.1.0 -m "Marekovo CNFko 1.1.0"
+git push --follow-tags
+gh release create v1.1.0 "dist/Marekovo CNFko.exe"
+```
 
-## Build it yourself
+Hooks by [MinHook](https://github.com/TsudaKageyu/minhook) ([licence](third_party/minhook/LICENSE.txt)).
 
-You need Linux. `./build.sh` downloads the compiler on first use and creates `dist/Marekovo CNFko.exe`.
+</details>
 
-To release a new version:
-
-1. Change the number in `VERSION` and describe the changes in [CHANGELOG.md](CHANGELOG.md).
-2. Run `./build.sh` and test the program.
-3. Commit, tag and publish it:
-
-   ```bash
-   git tag -a v1.1.0 -m "Marekovo CNFko 1.1.0"
-   git push --follow-tags
-   gh release create v1.1.0 "dist/Marekovo CNFko.exe"
-   ```
-
-## Credits
-
-Function hooks use [MinHook](https://github.com/TsudaKageyu/minhook) by Tsuda Kageyu
-([licence](third_party/minhook/LICENSE.txt)).
-
-This is an unofficial personal project. D2000 is a product of Ipesoft.
+<sub>Unofficial personal project. D2000 is a product of Ipesoft.</sub>
