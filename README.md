@@ -1,83 +1,86 @@
 <div align="center">
 
-<img src="docs/icon.png" width="128" alt="Marekovo CNFko icon">
+<img src="docs/icon.png" width="128" alt="Ikona programu Marekovo CNFko">
 
 # Marekovo CNFko
 
-**Dark mode for D2000 CNF.** One small `.exe`, nothing to install.
+**Slovensky** | [English](README.en.md)
 
-[**Download the latest version**](https://github.com/Maclogger/marekovo-cnfko/releases/latest)
+**Tmavý režim pre D2000 CNF.** Jeden malý `.exe` súbor, nič sa neinštaluje.
 
-<img src="docs/main-window.png" alt="The CNF main window, dark on the left and normal on the right">
+[**Stiahnuť najnovšiu verziu**](https://github.com/Maclogger/marekovo-cnfko/releases/latest)
+
+<img src="docs/main-window.png" alt="Hlavné okno CNF, vľavo tmavé a vpravo pôvodné">
 
 </div>
 
-## How to use it
+## Ako ho používať
 
-1. Download `Marekovo.CNFko.exe` from the [latest release](https://github.com/Maclogger/marekovo-cnfko/releases/latest).
-2. Run it on the computer where CNF runs. If you use remote desktop, that is the remote computer.
-3. Every open CNF turns dark, and so does any CNF you open later.
+1. Stiahnite si `Marekovo.CNFko.exe` z [najnovšej verzie](https://github.com/Maclogger/marekovo-cnfko/releases/latest).
+2. Spustite ho na počítači, na ktorom beží CNF. Ak pracujete cez vzdialenú plochu, je to ten vzdialený počítač.
+3. Všetky otvorené CNF stmavnú, a rovnako aj každé CNF, ktoré otvoríte neskôr.
 
-| I want to | Do this |
+| Čo chcem | Čo mám urobiť |
 |---|---|
-| Switch the colours | Click **Dark mode: ON/OFF** in the CNF menu bar |
-| Turn it off completely | Click the program's icon next to the clock and choose **Exit** |
-| Update it | Exit, replace the file, and run the new one. CNF can stay open |
-| Remove it | Exit and delete the file |
+| Prepnúť farby | V hornom menu CNF kliknúť na **Dark mode: ON/OFF** |
+| Úplne ho vypnúť | Kliknúť na ikonu programu vedľa hodín a zvoliť **Exit** |
+| Aktualizovať ho | Ukončiť ho cez **Exit**, nahradiť súbor a spustiť nový. CNF môže zostať otvorené |
+| Odstrániť ho | Ukončiť ho cez **Exit** a zmazať súbor |
 
-After **Exit**, CNF goes back to its normal look without a restart.
+Po ukončení sa CNF vráti do pôvodného vzhľadu bez reštartu.
 
 <div align="center">
-<img src="docs/dialog.png" width="720" alt="The New object window in dark mode and in the normal look">
+<img src="docs/dialog.png" width="720" alt="Okno Nový objekt v tmavom režime a v pôvodnom vzhľade">
 </div>
 
-## Is it safe?
+## Je to bezpečné?
 
-- It changes only how CNF looks on your screen. It does not change D2000 files, the server or your objects.
-- It affects only the CNF windows in your own Windows session, not those of other people on the same server.
-- It does not connect to the internet.
-- It runs inside CNF, so a bug in it could crash CNF. **Save your work before you try it for the first time.**
-- The `.exe` is not signed, so Windows or an antivirus may warn about it. At work, ask your IT department first.
+- Mení iba to, ako CNF vyzerá na vašej obrazovke. Nemení súbory D2000, server ani vaše objekty.
+- Týka sa iba CNF vo vašom vlastnom prihlásení do Windows, nie CNF kolegov na tom istom serveri.
+- Nepripája sa na internet.
+- Beží vnútri CNF, takže chyba v ňom môže spôsobiť pád CNF. **Pred prvým spustením si uložte prácu.**
+- Súbor `.exe` nie je digitálne podpísaný, preto môže Windows alebo antivírus zobraziť varovanie. V práci sa najprv
+  opýtajte IT oddelenia.
 
-## Known limits
+## Známe obmedzenia
 
-- Only 64-bit CNF is supported. This program was tested with CNF 26.0.82. The same dark colours were also tried in
-  CNF 21.1.73.
-- The toolbar and side panels of the ESL editor stay white.
-- A few black icons are hard to see on the dark background.
-- When you choose colours in schemes, switch dark mode off first.
-- If CNF runs as administrator, run this program as administrator too.
+- Funguje iba so 64-bitovým CNF. Program bol otestovaný s CNF 26.0.82. Rovnaké tmavé farby boli vyskúšané aj v CNF
+  21.1.73.
+- Panel nástrojov a bočné panely ESL editora zostávajú biele.
+- Niekoľko čiernych ikon je na tmavom pozadí zle vidieť.
+- Keď vyberáte farby v schémach, tmavý režim najprv vypnite.
+- Ak CNF beží ako správca, spustite ako správca aj tento program.
 
-Found a problem? [Open an issue](https://github.com/Maclogger/marekovo-cnfko/issues) and add your CNF version and a
-screenshot. Hide any customer data in it first.
+Našli ste chybu? [Nahláste ju](https://github.com/Maclogger/marekovo-cnfko/issues) a pridajte verziu CNF a snímku
+obrazovky. Údaje zákazníkov na nej najprv zakryte.
 
-## How it works
+## Ako to funguje
 
 ```
-Marekovo CNFko.exe ──loads a small DLL into──> CNF
-        │                                       │
-        └── when it ends, even by a crash ──> the DLL restores the normal look
+Marekovo CNFko.exe ──načíta malú DLL knižnicu do──> CNF
+        │                                            │
+        └── keď skončí, aj po páde ──> DLL knižnica vráti pôvodný vzhľad
 ```
 
-When CNF asks Windows for a colour, the DLL answers with a dark one. It also repaints the parts that CNF draws itself,
-such as the drop-down menus.
+Keď si CNF vypýta od Windows farbu, knižnica mu vráti tmavú. Prekresľuje aj časti, ktoré si CNF kreslí samo, napríklad
+rozbaľovacie menu.
 
-| File | What it does |
+| Súbor | Čo robí |
 |---|---|
-| `src/launcher.cpp` | The program next to the clock: finds CNF and loads the DLL into it |
-| `src/dark-dll.cpp` | Starts and stops the dark mode inside CNF |
-| `src/dark-mode.h` | The dark mode itself |
-| `src/hooks.h` | Helpers for changing Windows functions |
+| `src/launcher.cpp` | Program vedľa hodín: nájde CNF a načíta doň DLL knižnicu |
+| `src/dark-dll.cpp` | Zapína a vypína tmavý režim vnútri CNF |
+| `src/dark-mode.h` | Samotný tmavý režim |
+| `src/hooks.h` | Pomocné funkcie na úpravu funkcií Windows |
 
-## Build it yourself
+## Vlastné zostavenie
 
-You need Linux. `./build.sh` downloads the compiler on first use and creates `dist/Marekovo CNFko.exe`.
+Potrebujete Linux. Skript `./build.sh` si pri prvom spustení stiahne kompilátor a vytvorí `dist/Marekovo CNFko.exe`.
 
-To release a new version:
+Vydanie novej verzie:
 
-1. Change the number in `VERSION` and describe the changes in [CHANGELOG.md](CHANGELOG.md).
-2. Run `./build.sh` and test the program.
-3. Commit, tag and publish it:
+1. Zmeňte číslo v súbore `VERSION` a opíšte zmeny v [CHANGELOG.md](CHANGELOG.md).
+2. Spustite `./build.sh` a program otestujte.
+3. Uložte zmeny do gitu, označte verziu a zverejnite ju:
 
    ```bash
    git tag -a v1.1.0 -m "Marekovo CNFko 1.1.0"
@@ -85,9 +88,9 @@ To release a new version:
    gh release create v1.1.0 "dist/Marekovo CNFko.exe"
    ```
 
-## Credits
+## Poďakovanie
 
-Function hooks use [MinHook](https://github.com/TsudaKageyu/minhook) by Tsuda Kageyu
-([licence](third_party/minhook/LICENSE.txt)).
+Program používa knižnicu [MinHook](https://github.com/TsudaKageyu/minhook), ktorej autorom je Tsuda Kageyu
+([licencia](third_party/minhook/LICENSE.txt)).
 
-This is an unofficial personal project. D2000 is a product of Ipesoft.
+Toto je neoficiálny osobný projekt. D2000 je produkt spoločnosti Ipesoft.
