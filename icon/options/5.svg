@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><defs>
+<linearGradient id="night" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3350"/><stop offset="1" stop-color="#0e111c"/></linearGradient>
+<linearGradient id="coal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3d"/><stop offset="1" stop-color="#19191b"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ffb21f"/></linearGradient>
+<linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f6fa"/><stop offset="1" stop-color="#a9b1c2"/></linearGradient>
+<linearGradient id="neon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ce1ff"/><stop offset="1" stop-color="#b56bff"/></linearGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+<clipPath id="tile"><rect x="8" y="8" width="240" height="240" rx="54"/></clipPath>
+<clipPath id="lower"><path d="M256 0V256H0Z"/></clipPath><clipPath id="upper"><path d="M0 0H256L0 256Z"/></clipPath></defs><rect x="8" y="8" width="240" height="240" rx="54" fill="url(#night)"/><path d="M50 208V84L62 72H82L128 124L174 72H194L206 84V208H170V134L128 180L86 134V208Z" fill="url(#steel)"/><circle cx="68" cy="190" r="7" fill="#1b2136"/><circle cx="188" cy="190" r="7" fill="#1b2136"/><path transform="translate(128 68) rotate(0) scale(0.32)" d="M30 -95A100 100 0 1 0 95 30A78 78 0 1 1 30 -95Z" fill="url(#gold)"/></svg>

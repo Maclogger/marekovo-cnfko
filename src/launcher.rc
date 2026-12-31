@@ -1,0 +1,28 @@
+#pragma code_page(65001)
+#include <windows.h>
+#include "version.h"
+
+1 ICON "../icon/icon.ico"
+
+1 VERSIONINFO
+FILEVERSION APP_VERSION_NUMBERS
+PRODUCTVERSION APP_VERSION_NUMBERS
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"
+    BEGIN
+      VALUE "FileDescription", "Marekovo CNFko"
+      VALUE "ProductName", "Marekovo CNFko"
+      VALUE "FileVersion", APP_VERSION
+      VALUE "ProductVersion", APP_VERSION
+      VALUE "OriginalFilename", "Marekovo CNFko.exe"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END
