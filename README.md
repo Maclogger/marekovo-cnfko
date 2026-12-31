@@ -10,7 +10,7 @@
 
 [**⬇ Stiahni si najnovšiu verziu**](https://github.com/Maclogger/marekovo-cnfko/releases/latest)
 
-<img src="docs/main-window.png" alt="CNF: vľavo dark mode, vpravo pôvodný vzhľad">
+<img src="docs/main-window.gif" alt="CNF sa prepína medzi pôvodným vzhľadom a dark mode">
 
 </div>
 

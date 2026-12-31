@@ -10,7 +10,7 @@
 
 [**⬇ Download the latest version**](https://github.com/Maclogger/marekovo-cnfko/releases/latest)
 
-<img src="docs/main-window.png" alt="CNF: dark mode on the left, the normal look on the right">
+<img src="docs/main-window.gif" alt="CNF switching between its normal look and dark mode">
 
 </div>
 
