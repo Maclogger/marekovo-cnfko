@@ -3,7 +3,8 @@
 #include "dark-mode.h"
 
 HMODULE g_dll;
-volatile LONG g_running = 0;
+volatile LONG g_threadStarted = 0;
+HANDLE g_launcherArrived;
 HANDLE volatile g_nextLauncher = nullptr;
 
 const wchar_t* SettingsFile() {
@@ -16,6 +17,7 @@ const wchar_t* SettingsFile() {
 }
 
 void StayDarkUntilExit(HANDLE launcher) {
+    WaitForOlderVersion();
     MH_Initialize();
     PrepareDarkMode();
     MH_EnableHook(MH_ALL_HOOKS);
@@ -27,12 +29,18 @@ void StayDarkUntilExit(HANDLE launcher) {
     FinishDarkMode();
 }
 
+// Never ends: Windows removes the hooks that notice new windows when the thread that set them ends.
 DWORD WINAPI DarkModeThread(void*) {
-    do {
+    for (;;) {
+        WaitForSingleObject(g_launcherArrived, INFINITE);
         while (HANDLE launcher = InterlockedExchangePointer(&g_nextLauncher, nullptr)) StayDarkUntilExit(launcher);
-        InterlockedExchange(&g_running, 0);
-    } while (g_nextLauncher && !InterlockedExchange(&g_running, 1));
-    return 0;
+    }
+}
+
+void StartThreadOnce() {
+    if (InterlockedExchange(&g_threadStarted, 1)) return;
+    g_launcherArrived = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+    CloseHandle(CreateThread(nullptr, 0, DarkModeThread, nullptr, 0, nullptr));
 }
 
 // Windows calls this inside CNF. The start message carries a handle of the "Marekovo CNFko.exe" process.
@@ -42,7 +50,8 @@ extern "C" __declspec(dllexport) LRESULT CALLBACK CnfDarkStartHook(int code, WPA
     if (code == HC_ACTION && message->message == startMessage && message->wParam) {
         KeepCodeLoaded();
         InterlockedExchangePointer(&g_nextLauncher, (HANDLE)message->wParam);
-        if (!InterlockedExchange(&g_running, 1)) CloseHandle(CreateThread(nullptr, 0, DarkModeThread, nullptr, 0, nullptr));
+        StartThreadOnce();
+        SetEvent(g_launcherArrived);
     }
     return CallNextHookEx(nullptr, code, wParam, lParam);
 }

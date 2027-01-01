@@ -28,7 +28,7 @@
 - It only changes how CNF looks for you. It doesn't touch the server, your objects or D2000 files.
 - It runs inside the CNF process, so a bug could crash CNF.
 - The `.exe` isn't signed, so Windows or your antivirus may show a warning. At work, ask IT first.
-- 64-bit CNF only. Tested on 26.0.82; on 21.1.73 only the colours so far.
+- 64-bit CNF only. Tested on 21.1.73 and 26.0.82.
 - If CNF runs as administrator, run CNFko that way too.
 - The ESL editor's panels are still white. Turn dark mode off when you pick colours in schemes.
 

@@ -98,6 +98,28 @@ COLORREF ReadableText(COLORREF c) {
     return RGB((GetRValue(c) + 255) / 2, (GetGValue(c) + 255) / 2, (GetBValue(c) + 255) / 2);
 }
 
+// Row colours have a meaning in CNF (in XML Import, for example), so a light background becomes a dark one of
+// the same hue: red stays red. Pastel colours get stronger, or they would all look grey. A colour that was
+// stronger before is also stronger in the dark.
+COLORREF DarkBackground(COLORREF c) {
+    if (Luminance(c) < 90) return c;
+    int low = LowestChannel(c), high = HighestChannel(c);
+    if (IsGrey(c)) {  // white becomes the normal dark surface, a darker grey stands out from it
+        int grey = GetRValue(kSurface) + (255 - high) * 2 / 5;
+        return RGB(grey, grey, grey);
+    }
+    double lightness = (high + low) / 510.0;
+    double saturation = 0.42 + (high - low) / 255.0 * 0.48;
+    double darkLightness = 0.22 + (1 - lightness) * 0.3;
+    double darkRange = darkLightness * 2 * saturation * 255;
+    double darkLow = darkLightness * 255 - darkRange / 2;
+    double channels[] = {(double)GetRValue(c), (double)GetGValue(c), (double)GetBValue(c)};
+    for (double& channel : channels) channel = darkLow + (channel - low) / (high - low) * darkRange;
+    COLORREF dark = RGB((int)channels[0], (int)channels[1], (int)channels[2]);
+    double dim = std::min(1.0, 85.0 / std::max(Luminance(dark), 1));  // light text must stay readable
+    return RGB((int)(channels[0] * dim), (int)(channels[1] * dim), (int)(channels[2] * dim));
+}
+
 // ---------------------------------------------------------------- hooks: colours and drawing
 
 DWORD WINAPI GetSysColor_Hook(int index) {
@@ -111,11 +133,34 @@ HBRUSH WINAPI GetSysColorBrush_Hook(int index) {
                                                               : GetSysColorBrush_Original(index);
 }
 
+// CNF fills and writes the cells of some lists itself (Slovník), with its own colours. This is the thread that is
+// doing so right now; the drawing functions below then replace the colours.
+DWORD g_listCellThread = 0;
+bool IsDrawingListCell() { return g_dark && g_listCellThread == GetCurrentThreadId(); }
+
 using FillRect_t = decltype(&FillRect);
 FillRect_t FillRect_Original;
 int WINAPI FillRect_Hook(HDC dc, const RECT* rect, HBRUSH brush) {
-    UINT_PTR index = (UINT_PTR)brush - 1;
-    return FillRect_Original(dc, rect, g_dark && index < kSystemColorCount ? DarkSystemBrush((int)index) : brush);
+    ULONG_PTR index = (ULONG_PTR)brush - 1;
+    if (g_dark && index < kSystemColorCount) return FillRect_Original(dc, rect, DarkSystemBrush((int)index));
+    LOGBRUSH info = {};
+    if (!IsDrawingListCell() || !GetObjectW(brush, sizeof(info), &info) || info.lbStyle != BS_SOLID)
+        return FillRect_Original(dc, rect, brush);
+    HBRUSH dark = CreateSolidBrush(DarkBackground(info.lbColor));
+    int result = FillRect_Original(dc, rect, dark);
+    DeleteObject(dark);
+    return result;
+}
+
+using SetColor_t = decltype(&SetTextColor);
+SetColor_t SetTextColor_Original;
+COLORREF WINAPI SetTextColor_Hook(HDC dc, COLORREF color) {
+    return SetTextColor_Original(dc, IsDrawingListCell() && !(color & 0xFF000000) ? ReadableText(color) : color);
+}
+
+SetColor_t SetBkColor_Original;
+COLORREF WINAPI SetBkColor_Hook(HDC dc, COLORREF color) {
+    return SetBkColor_Original(dc, IsDrawingListCell() && !(color & 0xFF000000) ? DarkBackground(color) : color);
 }
 
 using DrawEdge_t = decltype(&DrawEdge);
@@ -383,11 +428,34 @@ BOOL CALLBACK RestyleTopLevel(HWND window, LPARAM) {
     return TRUE;
 }
 
+BOOL CALLBACK RedrawTopLevel(HWND window, LPARAM) {
+    DWORD process;
+    GetWindowThreadProcessId(window, &process);
+    if (process == GetCurrentProcessId() && !IsForeignWindow(window))
+        RedrawWindow(window, nullptr, nullptr, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN);
+    return TRUE;
+}
+
+// Restyling one control can wipe out a transparent one next to it (the buttons in XML Import), so everything
+// is drawn once more when the restyling has settled.
+DWORD WINAPI RedrawLater(void*) {
+    for (DWORD wait : {200, 800}) {  // soon, so that it looks right quickly, and again after the last repaints
+        Sleep(wait);
+        EnumWindows(RedrawTopLevel, 0);
+    }
+    return 0;
+}
+
+void RestyleAllWindows() {
+    EnumWindows(RestyleTopLevel, 0);
+    if (HANDLE thread = CreateThread(nullptr, 0, RedrawLater, nullptr, 0, nullptr)) CloseHandle(thread);
+}
+
 void Toggle() {
     g_dark = !g_dark;
     SaveSetting(L"DarkModeEnabled", g_dark);
     SetMenusDark(g_dark);
-    EnumWindows(RestyleTopLevel, 0);
+    RestyleAllWindows();
 }
 
 // Sunken borders are drawn by Windows in light colours; paint over them.
@@ -508,7 +576,7 @@ void DrawDisabledLabel(HWND window) {
     EndPaint(window, &paint);
 }
 
-LRESULT DarkControlColors(UINT message, HDC dc, LRESULT brush) {
+LRESULT DarkControlColors(UINT message, HDC dc, HWND control, LRESULT brush) {
     COLORREF back = GetBkColor(dc);
     bool input = message == WM_CTLCOLOREDIT || message == WM_CTLCOLORLISTBOX;
     LOGBRUSH info = {};
@@ -519,6 +587,13 @@ LRESULT DarkControlColors(UINT message, HDC dc, LRESULT brush) {
         SetBkColor(dc, DarkSystemColor(index));
         SetTextColor(dc, ReadableText(GetTextColor(dc)));
         return (LRESULT)DarkSystemBrush(index);
+    }
+    // A coloured label. Without text it is probably a colour sample, which must show the real colour.
+    if (message == WM_CTLCOLORSTATIC && info.lbStyle == BS_SOLID && GetWindowTextLengthW(control)) {
+        back = DarkBackground(info.lbColor);
+        SetBkColor(dc, back);
+        SetDCBrushColor(dc, back);
+        brush = (LRESULT)GetStockObject(DC_BRUSH);
     }
     if (Luminance(back) < 110) SetTextColor(dc, ReadableText(GetTextColor(dc)));
     return brush;
@@ -553,9 +628,8 @@ LRESULT DarkCustomDraw(NMHDR* header, LRESULT result) {
         back = &((NMTVCUSTOMDRAW*)header)->clrTextBk;
     }
     if (text && (stage & CDDS_ITEMPREPAINT) == CDDS_ITEMPREPAINT) {
-        if (!(*back & 0xFF000000) && IsLightGrey(*back)) *back = kSurface;
-        bool darkBack = (*back & 0xFF000000) || Luminance(*back) < 110;
-        if (darkBack && !(*text & 0xFF000000)) *text = ReadableText(*text);
+        if (!(*back & 0xFF000000)) *back = DarkBackground(*back);
+        if (!(*text & 0xFF000000)) *text = ReadableText(*text);
     }
     return result;
 }
@@ -563,6 +637,15 @@ LRESULT DarkCustomDraw(NMHDR* header, LRESULT result) {
 bool HasSystemColorBackground(HWND window) {
     ULONG_PTR brush = GetClassLongPtrW(window, GCLP_HBRBACKGROUND);
     return brush && brush <= kSystemColorCount;
+}
+
+// A Windows message box: only an icon, a text (id 0xFFFF) and buttons. Other dialogs of this class, such as
+// "Open file", contain more.
+bool IsMessageBox(HWND window) {
+    if (!ClassIs(window, L"#32770") || !GetDlgItem(window, 0xFFFF)) return false;
+    for (HWND child = GetWindow(window, GW_CHILD); child; child = GetWindow(child, GW_HWNDNEXT))
+        if (!ClassIs(child, L"Static") && !ClassIs(child, L"Button")) return false;
+    return true;
 }
 
 LRESULT CALLBACK DarkWindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam, DWORD_PTR) {
@@ -596,6 +679,13 @@ LRESULT CALLBACK DarkWindowProc(HWND window, UINT message, WPARAM wParam, LPARAM
 
     switch (message) {
         case WM_PAINT:
+            if (IsMessageBox(window)) {  // it would draw a light strip behind its buttons
+                PAINTSTRUCT paint;
+                HDC dc = BeginPaint(window, &paint);
+                FillRect_Original(dc, &paint.rcPaint, DarkSystemBrush(COLOR_BTNFACE));
+                EndPaint(window, &paint);
+                return 0;
+            }
             if (IsDisabledLabel(window)) {
                 DrawDisabledLabel(window);
                 return 0;
@@ -615,7 +705,8 @@ LRESULT CALLBACK DarkWindowProc(HWND window, UINT message, WPARAM wParam, LPARAM
                 GetClientRect(window, &r);
                 if (brush && FillRect_Original((HDC)wParam, &r, (HBRUSH)brush)) return 1;
             }
-            if (HasSystemColorBackground(window)) {
+            // Lists and trees paint their own background. Erasing it here too would make them flicker.
+            if (HasSystemColorBackground(window) && !KeepsOwnTheme(window)) {
                 RECT r;
                 GetClientRect(window, &r);
                 int index = (int)GetClassLongPtrW(window, GCLP_HBRBACKGROUND) - 1;
@@ -628,10 +719,17 @@ LRESULT CALLBACK DarkWindowProc(HWND window, UINT message, WPARAM wParam, LPARAM
         case WM_CTLCOLORSTATIC:
         case WM_CTLCOLORBTN:
         case WM_CTLCOLORDLG:
-            return DarkControlColors(message, (HDC)wParam, DefSubclassProc(window, message, wParam, lParam));
+            return DarkControlColors(message, (HDC)wParam, (HWND)lParam,
+                                     DefSubclassProc(window, message, wParam, lParam));
         case WM_NOTIFY:
-            if (((NMHDR*)lParam)->code == NM_CUSTOMDRAW)
-                return DarkCustomDraw((NMHDR*)lParam, DefSubclassProc(window, message, wParam, lParam));
+            if (((NMHDR*)lParam)->code == NM_CUSTOMDRAW) {
+                auto header = (NMHDR*)lParam;
+                DWORD previous = g_listCellThread;
+                g_listCellThread = KeepsOwnTheme(header->hwndFrom) ? GetCurrentThreadId() : 0;
+                LRESULT result = DefSubclassProc(window, message, wParam, lParam);
+                g_listCellThread = previous;
+                return DarkCustomDraw(header, result);
+            }
             break;
         case WM_DRAWITEM: {
             DRAWITEMSTRUCT item = *(DRAWITEMSTRUCT*)lParam;  // a copy: CNF changes the original while drawing
@@ -757,6 +855,12 @@ void KeepCodeLoaded() {
                        (LPCWSTR)&KeepCodeLoaded, &self);
 }
 
+// An older version that is just stopping still has to take back its hooks. Ours would be removed along with them.
+// A hooked function starts with a jump (0xE9).
+void WaitForOlderVersion() {
+    for (int i = 0; i < 100 && *(volatile BYTE*)GetSysColor == 0xE9; i++) Sleep(50);
+}
+
 void PrepareDarkMode() {
     KeepCodeLoaded();
     // The code stays loaded, so after stopping and starting again this still has its old value.
@@ -772,6 +876,8 @@ void PrepareDarkMode() {
     SetFunctionHook(GetSysColor, GetSysColor_Hook, &GetSysColor_Original);
     SetFunctionHook(GetSysColorBrush, GetSysColorBrush_Hook, &GetSysColorBrush_Original);
     SetFunctionHook(FillRect, FillRect_Hook, &FillRect_Original);
+    SetFunctionHook(SetTextColor, SetTextColor_Hook, &SetTextColor_Original);
+    SetFunctionHook(SetBkColor, SetBkColor_Hook, &SetBkColor_Original);
     SetFunctionHook(DrawEdge, DrawEdge_Hook, &DrawEdge_Original);
     SetFunctionHook(DrawFrameControl, DrawFrameControl_Hook, &DrawFrameControl_Original);
     SetFunctionHook(DrawThemeText, DrawThemeText_Hook, &DrawThemeText_Original);
@@ -783,14 +889,14 @@ void PrepareDarkMode() {
 void StartDarkMode() {
     SetMenusDark(g_dark);
     EnumWindows(AttachExisting, 0);
-    EnumWindows(RestyleTopLevel, 0);
+    RestyleAllWindows();
 }
 
 void StopDarkMode() {
     g_stopped = true;
     g_dark = false;
     SetMenusDark(false);
-    EnumWindows(RestyleTopLevel, 0);
+    RestyleAllWindows();
 }
 
 // The hooks are gone now. Code that is still running must call Windows directly.
@@ -798,6 +904,8 @@ void FinishDarkMode() {
     GetSysColor_Original = GetSysColor;
     GetSysColorBrush_Original = GetSysColorBrush;
     FillRect_Original = FillRect;
+    SetTextColor_Original = SetTextColor;
+    SetBkColor_Original = SetBkColor;
     DrawEdge_Original = DrawEdge;
     DrawFrameControl_Original = DrawFrameControl;
     DrawThemeText_Original = DrawThemeText;

@@ -13,10 +13,11 @@ constexpr unsigned char kDll[] = {
 #embed "dark.dll"
 };
 constexpr wchar_t kTitle[] = L"Marekovo CNFko " APP_VERSION_WIDE;
-constexpr wchar_t kWindowClass[] = L"CnfDarkLauncher";
-#ifdef TEST_BUILD
-constexpr wchar_t kCnfFileName[] = L"cnftest.exe";  // so that tests leave the real CNF alone
+#ifdef TEST_BUILD  // tests leave the real CNF and a running release alone
+constexpr wchar_t kWindowClass[] = L"CnfDarkTestLauncher";
+constexpr wchar_t kCnfFileName[] = L"cnftest.exe";
 #else
+constexpr wchar_t kWindowClass[] = L"CnfDarkLauncher";
 constexpr wchar_t kCnfFileName[] = L"cnf.exe";
 #endif
 constexpr UINT kTrayMessage = WM_APP + 1;

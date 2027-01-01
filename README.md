@@ -28,7 +28,7 @@
 - Mení iba vzhľad CNF u teba. Servera, objektov ani súborov D2000 sa nedotkne.
 - Beží priamo v procese CNF, takže prípadný bug ho môže zhodiť.
 - `.exe` nie je podpísaný, takže Windows alebo antivírus môže zobraziť varovanie. V práci sa radšej opýtaj IT.
-- Funguje iba so 64-bitovým CNF. Testované na 26.0.82, na 21.1.73 zatiaľ iba samotné farby.
+- Funguje iba so 64-bitovým CNF. Testované na 21.1.73 a 26.0.82.
 - Ak CNF beží ako správca, spusti tak aj CNFko.
 - Panely ESL editora sú zatiaľ biele. Keď vyberáš farby v schémach, dark mode si vypni.
 
